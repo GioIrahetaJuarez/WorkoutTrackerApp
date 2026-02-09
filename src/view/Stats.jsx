@@ -1,10 +1,17 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Calendar from "react-calendar";
-import wL from "./workoutLog";
 
 function Stats(){
     const [date, setDate] = useState(new Date());
+    let workoutLog = localStorage.getItem('workoutLog');
+    workoutLog = JSON.parse(workoutLog);
+
+    useEffect(() => {
+        workoutLog = localStorage.getItem('workoutLog');
+        workoutLog = JSON.parse(workoutLog);
+
+    }, []);
 
     return(
     <div>
@@ -20,7 +27,7 @@ function Stats(){
             value={date}
             tileContent={({ date }) => {
                 const dateString = date.toISOString().split('T')[0];
-                const workout = wL.find(w => w.date === dateString);
+                const workout = workoutLog.find(w => w.date === dateString);
                 return workout ? <p>{workout.splitDay}</p> : null;
             }}
             />

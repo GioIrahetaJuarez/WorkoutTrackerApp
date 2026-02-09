@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import workoutPlanDefault from './workoutPlan';
 
 // TODO :: cant have duplicate days with indexOf finding
+// TODO :: creation of WorkoutLog is dependent on completing exercises right now. 
 
 // Helper functions -----------------------------------------------------------
 const getWorkoutCycle = () => {
@@ -59,6 +60,27 @@ const loadCompletedExercises = (currentWorkout, todayString) => {
     return [];
 };
 
+const logPreviousWorkout = () => {
+    try {
+        console.log('Called logWorkout');
+        const prevExercise = localStorage.getItem('completedExercises');
+        const parsedExercises = JSON.parse(prevExercise);
+        const existingLog = localStorage.getItem('workoutLog');
+        const workoutLog = existingLog ? JSON.parse(existingLog) : [];
+        console.log('workoutLog before:', workoutLog);
+        const index = workoutLog.findIndex((obj) => obj.date === parsedExercises.date);
+        if (index != -1){
+            workoutLog[index] = parsedExercises;
+        } else {
+            workoutLog.push(parsedExercises);
+        }
+        localStorage.setItem('workoutLog', JSON.stringify(workoutLog));
+        console.log("Item should hae been set");
+    } catch (error) {
+        console.error('Error in logPreviousWorkout:', error);
+        return;
+    }
+}
 
 // Today Board Component -----------------------------------------------------
 function TodayBoard() {
@@ -66,7 +88,7 @@ function TodayBoard() {
     const [completedExercises, setCompletedExercises] = useState([]);
 
     const today = new Date();
-    const todayString = today.toDateString();
+    const todayString = today.toISOString().split('T')[0]; // "2026-02-08"
     const dayName = today.toLocaleDateString('en-US', { weekday: 'long' });
     
     const todayWorkoutData = loadWorkoutPlan().find(w => w.splitDay === currentWorkout);
@@ -93,6 +115,7 @@ function TodayBoard() {
     useEffect(() => {
         if (completedExercises.length > 0) {
         saveCompletedExercises(completedExercises, currentWorkout, todayString);
+        logPreviousWorkout();
         }
     }, [completedExercises, currentWorkout, todayString]);
     
